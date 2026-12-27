@@ -1,4 +1,4 @@
-import styles from './EditorHeader.module.css'
+import styles from './EditorHeader.module.css';
 
 export function EditorHeader() {
   return (
@@ -6,5 +6,5 @@ export function EditorHeader() {
       <h1>Tile Studio</h1>
       <p>Покажем, сколько рядов плитки получится на стене.</p>
     </header>
-  )
+  );
 }

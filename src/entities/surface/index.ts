@@ -1,4 +1,4 @@
-export type { SurfaceState } from './model/types'
+export type { SurfaceState } from './model/types';
 export {
   addCorner,
   moveCorner,
@@ -6,4 +6,4 @@ export {
   resetCorners,
   setWallSize,
   surfaceReducer,
-} from './model/slice'
+} from './model/slice';

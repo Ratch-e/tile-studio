@@ -8,7 +8,11 @@
     "build": "tsc --noEmit -p tsconfig.app.json && vite build",
     "test": "vitest run",
     "check:geometry": "node --test checks/projection.mts",
-    "check:fsd": "steiger ./src"
+    "check:fsd": "steiger ./src",
+    "lint": "oxlint --deny-warnings",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.17.0",
@@ -21,7 +25,10 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "steiger": "^0.11.0",
+    "tsrs": "^7.1.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

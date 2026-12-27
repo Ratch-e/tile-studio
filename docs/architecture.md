@@ -1,4 +1,5 @@
 # Архитектура
+
 Канонический Feature-Sliced Design. Слои сверху вниз: app, pages, widgets, features, entities, shared. Импорт только вниз и только через public API слайса или сегмента. Слайсы одного слоя друг с другом не импортируются. Проверка: `pnpm check:fsd`.
 
 - app — сегменты `entrypoint`, `model`, `styles`. Provider, configureStore, глобальные стили. RootState и AppDispatch выводятся из store. На слое App нет сегмента `ui`.

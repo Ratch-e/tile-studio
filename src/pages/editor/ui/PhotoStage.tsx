@@ -1,22 +1,25 @@
-import { useRef, type PointerEvent } from 'react'
-import { clampPoint, type Point } from '@/shared/lib'
-import type { GridLine } from '../model/grid'
-import type { LoadedPhoto } from '../model/photo'
-import styles from './PhotoStage.module.css'
+import { useRef, type PointerEvent } from 'react';
+
+import { clampPoint, type Point } from '@/shared/lib';
+
+import type { GridLine } from '../model/grid';
+import type { LoadedPhoto } from '../model/photo';
+
+import styles from './PhotoStage.module.css';
 
 type PhotoStageProps = {
-  photo: LoadedPhoto
-  corners: readonly Point[]
-  vertical: readonly GridLine[]
-  horizontal: readonly GridLine[]
-  markupVisible: boolean
-  placingEnabled: boolean
-  onPlace: (point: Point) => void
-  onDragStart: (index: number) => void
-  onDragMove: (index: number, point: Point) => void
-  onDragEnd: () => void
-  onDragCancel: () => void
-}
+  photo: LoadedPhoto;
+  corners: readonly Point[];
+  vertical: readonly GridLine[];
+  horizontal: readonly GridLine[];
+  markupVisible: boolean;
+  placingEnabled: boolean;
+  onPlace: (point: Point) => void;
+  onDragStart: (index: number) => void;
+  onDragMove: (index: number, point: Point) => void;
+  onDragEnd: () => void;
+  onDragCancel: () => void;
+};
 
 function clientToPhoto(
   svg: SVGSVGElement,
@@ -24,10 +27,10 @@ function clientToPhoto(
   clientY: number,
   photo: LoadedPhoto,
 ): Point {
-  const rect = svg.getBoundingClientRect()
-  const x = ((clientX - rect.left) / rect.width) * photo.width
-  const y = ((clientY - rect.top) / rect.height) * photo.height
-  return clampPoint({ x, y }, photo)
+  const rect = svg.getBoundingClientRect();
+  const x = ((clientX - rect.left) / rect.width) * photo.width;
+  const y = ((clientY - rect.top) / rect.height) * photo.height;
+  return clampPoint({ x, y }, photo);
 }
 
 export function PhotoStage({
@@ -43,66 +46,61 @@ export function PhotoStage({
   onDragEnd,
   onDragCancel,
 }: PhotoStageProps) {
-  const svgRef = useRef<SVGSVGElement>(null)
-  const dragIndex = useRef<number | null>(null)
+  const svgRef = useRef<SVGSVGElement>(null);
+  const dragIndex = useRef<number | null>(null);
 
   function pointFromEvent(event: PointerEvent<SVGSVGElement | SVGCircleElement>): Point | null {
-    const svg = svgRef.current
-    if (!svg) return null
-    return clientToPhoto(svg, event.clientX, event.clientY, photo)
+    const svg = svgRef.current;
+    if (!svg) return null;
+    return clientToPhoto(svg, event.clientX, event.clientY, photo);
   }
 
   function handleStagePointerDown(event: PointerEvent<SVGSVGElement>) {
-    if (dragIndex.current !== null || !placingEnabled || event.button !== 0) return
-    const point = pointFromEvent(event)
-    if (!point) return
-    onPlace(point)
+    if (dragIndex.current !== null || !placingEnabled || event.button !== 0) return;
+    const point = pointFromEvent(event);
+    if (!point) return;
+    onPlace(point);
   }
 
   function handleCornerPointerDown(event: PointerEvent<SVGCircleElement>, index: number) {
-    if (event.button !== 0) return
-    event.stopPropagation()
-    const svg = svgRef.current
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    const svg = svgRef.current;
     if (svg) {
       try {
-        svg.setPointerCapture(event.pointerId)
+        svg.setPointerCapture(event.pointerId);
       } catch {
         // Capture is unavailable for some synthetic events; drag still continues on the overlay.
       }
     }
-    dragIndex.current = index
-    onDragStart(index)
+    dragIndex.current = index;
+    onDragStart(index);
   }
 
   function handleStagePointerMove(event: PointerEvent<SVGSVGElement>) {
-    if (dragIndex.current === null) return
-    const point = pointFromEvent(event)
-    if (!point) return
-    onDragMove(dragIndex.current, point)
+    if (dragIndex.current === null) return;
+    const point = pointFromEvent(event);
+    if (!point) return;
+    onDragMove(dragIndex.current, point);
   }
 
   function finishDrag(event: PointerEvent<SVGSVGElement>, cancelled: boolean) {
-    if (dragIndex.current === null) return
+    if (dragIndex.current === null) return;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
+      event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    dragIndex.current = null
-    if (cancelled) onDragCancel()
-    else onDragEnd()
+    dragIndex.current = null;
+    if (cancelled) onDragCancel();
+    else onDragEnd();
   }
 
-  const markerRadius = Math.max(photo.width, photo.height) * 0.012
-  const labelSize = markerRadius * 1.15
+  const markerRadius = Math.max(photo.width, photo.height) * 0.012;
+  const labelSize = markerRadius * 1.15;
 
   return (
     <div className={styles.stage}>
       <div className={styles.frame}>
-        <img
-          className={styles.photo}
-          src={photo.url}
-          alt="Фото комнаты"
-          draggable={false}
-        />
+        <img className={styles.photo} src={photo.url} alt="Фото комнаты" draggable={false} />
         <svg
           ref={svgRef}
           className={styles.overlay}
@@ -113,9 +111,9 @@ export function PhotoStage({
           onPointerCancel={(event) => finishDrag(event, true)}
         >
           {markupVisible
-            ? vertical.map((line, index) => (
+            ? vertical.map((line) => (
                 <line
-                  key={`v-${index}`}
+                  key={`v-${line.a.x}-${line.a.y}-${line.b.x}-${line.b.y}`}
                   x1={line.a.x}
                   y1={line.a.y}
                   x2={line.b.x}
@@ -125,9 +123,9 @@ export function PhotoStage({
               ))
             : null}
           {markupVisible
-            ? horizontal.map((line, index) => (
+            ? horizontal.map((line) => (
                 <line
-                  key={`h-${index}`}
+                  key={`h-${line.a.x}-${line.a.y}-${line.b.x}-${line.b.y}`}
                   x1={line.a.x}
                   y1={line.a.y}
                   x2={line.b.x}
@@ -138,7 +136,7 @@ export function PhotoStage({
             : null}
           {markupVisible
             ? corners.map((corner, index) => (
-                <g key={`c-${index}`}>
+                <g key={`c-${index + 1}`}>
                   <circle
                     cx={corner.x}
                     cy={corner.y}
@@ -162,5 +160,5 @@ export function PhotoStage({
         </svg>
       </div>
     </div>
-  )
+  );
 }

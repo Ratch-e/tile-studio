@@ -1,23 +1,25 @@
-import type { Point } from '@/shared/lib'
-import type { GridLine } from '../model/grid'
-import type { LoadedPhoto } from '../model/photo'
-import { PhotoStage } from './PhotoStage'
-import styles from './EditorPreview.module.css'
+import type { Point } from '@/shared/lib';
+
+import type { GridLine } from '../model/grid';
+import type { LoadedPhoto } from '../model/photo';
+import { PhotoStage } from './PhotoStage';
+
+import styles from './EditorPreview.module.css';
 
 type EditorPreviewProps = {
-  photo: LoadedPhoto | null
-  corners: readonly Point[]
-  vertical: readonly GridLine[]
-  horizontal: readonly GridLine[]
-  markupVisible: boolean
-  placingEnabled: boolean
-  onPlace: (point: Point) => void
-  onDragStart: (index: number) => void
-  onDragMove: (index: number, point: Point) => void
-  onDragEnd: () => void
-  onDragCancel: () => void
-  onChoosePhoto: () => void
-}
+  photo: LoadedPhoto | null;
+  corners: readonly Point[];
+  vertical: readonly GridLine[];
+  horizontal: readonly GridLine[];
+  markupVisible: boolean;
+  placingEnabled: boolean;
+  onPlace: (point: Point) => void;
+  onDragStart: (index: number) => void;
+  onDragMove: (index: number, point: Point) => void;
+  onDragEnd: () => void;
+  onDragCancel: () => void;
+  onChoosePhoto: () => void;
+};
 
 export function EditorPreview({
   photo,
@@ -55,5 +57,5 @@ export function EditorPreview({
         </button>
       )}
     </section>
-  )
+  );
 }

@@ -1,4 +1,4 @@
 export type TileState = {
-  widthMm: number | null
-  heightMm: number | null
-}
+  widthMm: number | null;
+  heightMm: number | null;
+};

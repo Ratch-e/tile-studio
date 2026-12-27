@@ -1,28 +1,29 @@
-import { type ChangeEvent, type RefObject } from 'react'
-import styles from './EditorPanel.module.css'
+import { type ChangeEvent, type RefObject } from 'react';
+
+import styles from './EditorPanel.module.css';
 
 type EditorPanelProps = {
-  photoSelected: boolean
-  hint: string
-  photoError: string | null
-  cornersCount: number
-  wallWidthInput: string
-  wallHeightInput: string
-  tileWidthInput: string
-  tileHeightInput: string
-  resultText: string | null
-  markupVisible: boolean
-  fileInputRef: RefObject<HTMLInputElement | null>
-  onChoosePhoto: () => void
-  onFileChange: (event: ChangeEvent<HTMLInputElement>) => void
-  onUndoCorner: () => void
-  onResetCorners: () => void
-  onWallWidthChange: (value: string) => void
-  onWallHeightChange: (value: string) => void
-  onTileWidthChange: (value: string) => void
-  onTileHeightChange: (value: string) => void
-  onToggleMarkup: () => void
-}
+  photoSelected: boolean;
+  hint: string;
+  photoError: string | null;
+  cornersCount: number;
+  wallWidthInput: string;
+  wallHeightInput: string;
+  tileWidthInput: string;
+  tileHeightInput: string;
+  resultText: string | null;
+  markupVisible: boolean;
+  fileInputRef: RefObject<HTMLInputElement | null>;
+  onChoosePhoto: () => void;
+  onFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onUndoCorner: () => void;
+  onResetCorners: () => void;
+  onWallWidthChange: (value: string) => void;
+  onWallHeightChange: (value: string) => void;
+  onTileWidthChange: (value: string) => void;
+  onTileHeightChange: (value: string) => void;
+  onToggleMarkup: () => void;
+};
 
 export function EditorPanel({
   photoSelected,
@@ -125,5 +126,5 @@ export function EditorPanel({
         Это число столбцов и рядов на стене, а не количество плитки для покупки.
       </p>
     </aside>
-  )
+  );
 }

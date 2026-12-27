@@ -1,5 +1,5 @@
-import { EditorPage } from '@/pages/editor'
+import { EditorPage } from '@/pages/editor';
 
 export function App() {
-  return <EditorPage />
+  return <EditorPage />;
 }
