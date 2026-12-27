@@ -4,6 +4,7 @@ export {
   moveCorner,
   undoCorner,
   resetCorners,
+  setCorners,
   setWallSize,
   surfaceReducer,
 } from './model/slice';

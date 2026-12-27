@@ -4,7 +4,7 @@ export function EditorHeader() {
   return (
     <header className={styles.header}>
       <h1>Tile Studio</h1>
-      <p>Покажем, сколько рядов плитки получится на стене.</p>
+      <p>Покажем, как плитка ляжет на стену.</p>
     </header>
   );
 }

@@ -1,18 +1,28 @@
 import { useRef, type PointerEvent } from 'react';
 
-import { clampPoint, type Point } from '@/shared/lib';
+import { clampPoint, type Point, type Quad } from '@/shared/lib';
 
 import type { GridLine } from '../model/grid';
 import type { LoadedPhoto } from '../model/photo';
+import type { TextureProjection } from '../model/texture';
+import { TileCanvas } from './TileCanvas';
 
 import styles from './PhotoStage.module.css';
 
 type PhotoStageProps = {
   photo: LoadedPhoto;
+  tilePhoto: LoadedPhoto | null;
+  quad: Quad | null;
+  projection: TextureProjection | null;
+  wallWidthMm: number | null;
+  wallHeightMm: number | null;
+  tileWidthMm: number | null;
+  tileHeightMm: number | null;
   corners: readonly Point[];
   vertical: readonly GridLine[];
   horizontal: readonly GridLine[];
   markupVisible: boolean;
+  textureVisible: boolean;
   placingEnabled: boolean;
   onPlace: (point: Point) => void;
   onDragStart: (index: number) => void;
@@ -35,10 +45,18 @@ function clientToPhoto(
 
 export function PhotoStage({
   photo,
+  tilePhoto,
+  quad,
+  projection,
+  wallWidthMm,
+  wallHeightMm,
+  tileWidthMm,
+  tileHeightMm,
   corners,
   vertical,
   horizontal,
   markupVisible,
+  textureVisible,
   placingEnabled,
   onPlace,
   onDragStart,
@@ -65,29 +83,38 @@ export function PhotoStage({
   function handleCornerPointerDown(event: PointerEvent<SVGCircleElement>, index: number) {
     if (event.button !== 0) return;
     event.stopPropagation();
-    const svg = svgRef.current;
-    if (svg) {
-      try {
-        svg.setPointerCapture(event.pointerId);
-      } catch {
-        // Capture is unavailable for some synthetic events; drag still continues on the overlay.
+    event.preventDefault();
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      const svg = svgRef.current;
+      if (svg) {
+        try {
+          svg.setPointerCapture(event.pointerId);
+        } catch {
+          // Capture is unavailable for some synthetic events; drag still continues on the overlay.
+        }
       }
     }
     dragIndex.current = index;
     onDragStart(index);
   }
 
-  function handleStagePointerMove(event: PointerEvent<SVGSVGElement>) {
+  function handleStagePointerMove(event: PointerEvent<SVGSVGElement | SVGCircleElement>) {
     if (dragIndex.current === null) return;
     const point = pointFromEvent(event);
     if (!point) return;
     onDragMove(dragIndex.current, point);
   }
 
-  function finishDrag(event: PointerEvent<SVGSVGElement>, cancelled: boolean) {
+  function finishDrag(event: PointerEvent<SVGSVGElement | SVGCircleElement>, cancelled: boolean) {
     if (dragIndex.current === null) return;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    const svg = svgRef.current;
+    if (svg?.hasPointerCapture(event.pointerId)) {
+      svg.releasePointerCapture(event.pointerId);
     }
     dragIndex.current = null;
     if (cancelled) onDragCancel();
@@ -96,11 +123,32 @@ export function PhotoStage({
 
   const markerRadius = Math.max(photo.width, photo.height) * 0.012;
   const labelSize = markerRadius * 1.15;
+  const canPrepareTexture =
+    tilePhoto !== null &&
+    quad !== null &&
+    projection !== null &&
+    wallWidthMm !== null &&
+    wallHeightMm !== null &&
+    tileWidthMm !== null &&
+    tileHeightMm !== null;
 
   return (
     <div className={styles.stage}>
       <div className={styles.frame}>
         <img className={styles.photo} src={photo.url} alt="Фото комнаты" draggable={false} />
+        {canPrepareTexture ? (
+          <TileCanvas
+            room={photo}
+            tile={tilePhoto}
+            quad={quad}
+            projection={projection}
+            wallWidthMm={wallWidthMm}
+            wallHeightMm={wallHeightMm}
+            tileWidthMm={tileWidthMm}
+            tileHeightMm={tileHeightMm}
+            visible={textureVisible}
+          />
+        ) : null}
         <svg
           ref={svgRef}
           className={styles.overlay}
@@ -143,6 +191,9 @@ export function PhotoStage({
                     r={markerRadius}
                     className={styles.corner}
                     onPointerDown={(event) => handleCornerPointerDown(event, index)}
+                    onPointerMove={handleStagePointerMove}
+                    onPointerUp={(event) => finishDrag(event, false)}
+                    onPointerCancel={(event) => finishDrag(event, true)}
                   />
                   <text
                     x={corner.x}

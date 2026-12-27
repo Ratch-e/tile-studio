@@ -40,6 +40,7 @@
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
   cursor: grab;
+  touch-action: none;
 }
 
 .cornerLabel {

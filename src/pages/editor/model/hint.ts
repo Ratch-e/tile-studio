@@ -9,12 +9,16 @@ export type EditorHintInput = {
   hasWallSize: boolean;
   hasTileSize: boolean;
   tooManyLines: boolean;
+  hasTilePhoto: boolean;
+  compareOriginal: boolean;
 };
 
 export function getEditorHint(input: EditorHintInput): string {
   if (!input.hasPhoto) return 'Нажмите «Выбрать фото комнаты» или пустую область слева.';
   if (input.cornersCount < 4) {
-    return `Отметьте ${CORNER_HINTS[input.cornersCount]} угол стены.`;
+    const rotateHint =
+      input.cornersCount === 0 ? ' Если фото лежит боком, сначала поверните его.' : '';
+    return `Отметьте ${CORNER_HINTS[input.cornersCount]} угол стены.${rotateHint}`;
   }
   if (!input.hasValidQuad) {
     return 'Сетка скрыта: стороны пересекаются или фигура слишком узкая. Перетащите углы, чтобы получился выпуклый четырёхугольник.';
@@ -28,7 +32,13 @@ export function getEditorHint(input: EditorHintInput): string {
   if (input.tooManyLines) {
     return 'Слишком много линий сетки. Проверьте единицы: размеры указываются в сантиметрах.';
   }
-  return 'Проверьте сетку на фото. Разметку можно скрыть для сравнения.';
+  if (!input.hasTilePhoto) {
+    return 'Нажмите «Выбрать фото плитки». Нужен обрезанный снимок одной плитки.';
+  }
+  if (input.compareOriginal) {
+    return 'Сейчас исходное фото без плитки и маркеров. Можно вернуться к примерке.';
+  }
+  return 'Проверьте плитку на стене. Если рисунок лежит боком, поверните фото плитки.';
 }
 
 export function formatLayoutCount(columns: number, rows: number): string {

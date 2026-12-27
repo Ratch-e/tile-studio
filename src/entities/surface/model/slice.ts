@@ -29,6 +29,9 @@ const surfaceSlice = createSlice({
     resetCorners(state) {
       state.corners = [];
     },
+    setCorners(state, action: PayloadAction<Point[]>) {
+      state.corners = action.payload;
+    },
     setWallSize(state, action: PayloadAction<{ widthMm: number | null; heightMm: number | null }>) {
       state.wallWidthMm = action.payload.widthMm;
       state.wallHeightMm = action.payload.heightMm;
@@ -36,6 +39,6 @@ const surfaceSlice = createSlice({
   },
 });
 
-export const { addCorner, moveCorner, undoCorner, resetCorners, setWallSize } =
+export const { addCorner, moveCorner, undoCorner, resetCorners, setCorners, setWallSize } =
   surfaceSlice.actions;
 export const surfaceReducer = surfaceSlice.reducer;

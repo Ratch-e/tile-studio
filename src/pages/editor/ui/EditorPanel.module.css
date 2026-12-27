@@ -32,6 +32,7 @@
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -45,7 +46,8 @@
   cursor: pointer;
 }
 
-.row button:disabled {
+.row button:disabled,
+.panel > button:disabled {
   opacity: 0.5;
   cursor: default;
 }
