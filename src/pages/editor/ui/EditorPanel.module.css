@@ -76,6 +76,18 @@
   margin: 0;
 }
 
+.amount {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.total {
+  composes: amount;
+  font-weight: 700;
+}
+
 .note {
   margin: 0;
   color: #4b5563;

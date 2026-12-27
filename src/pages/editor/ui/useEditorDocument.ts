@@ -20,6 +20,8 @@ type EditorStore = { surface: SurfaceState; tile: TileState };
 
 type OptionalSizeMm = ReturnType<typeof parseSizeInput>;
 
+const DEFAULT_RESERVE_TEXT = '10';
+
 /** Текст хранит незаконченный ввод и выбранный разделитель. Расчёты используют мм из Redux. */
 function useSizeFields(stored: OptionalSizeMm, save: (size: OptionalSizeMm) => void) {
   const [value, setValue] = useState(() => sizeInputFromMm(stored.widthMm, stored.heightMm));
@@ -50,6 +52,7 @@ export function useEditorDocument() {
     dispatch(setWallSize(size)),
   );
   const tileInput = useSizeFields(tile, (size) => dispatch(setTileSize(size)));
+  const [reserveText, setReserveText] = useState(DEFAULT_RESERVE_TEXT);
 
   function rotate(size: Size, turn: Turn) {
     // Пока поворачивается фото, пользователь может отменить последнюю точку.
@@ -64,6 +67,7 @@ export function useEditorDocument() {
     rotate,
     wallFields: wallInput.fields,
     tileFields: tileInput.fields,
+    reserveField: { value: reserveText, onChange: setReserveText },
     place: (point: Point) => dispatch(addCorner(point)),
     move: (index: number, point: Point) => dispatch(moveCorner({ index, point })),
     undo: () => dispatch(undoCorner()),

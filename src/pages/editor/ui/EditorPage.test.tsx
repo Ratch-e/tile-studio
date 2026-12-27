@@ -50,7 +50,16 @@ describe('EditorPage', () => {
       'value="240"',
       'value="20"',
       'value="20"',
+      'value="10"',
     ]);
+  });
+
+  it('shows the tiles to buy before a tile photo is chosen', () => {
+    const store = markedWall();
+    store.dispatch(setWallSize({ widthMm: 2450, heightMm: 650 }));
+    const html = renderEditor(store);
+    expect(html).toContain('13 столбцов и 4 ряда');
+    expect(html.match(/\d+ шт\./g)).toEqual(['52 шт.', '6 шт.', '58 шт.']);
   });
 
   it.each([
@@ -63,7 +72,8 @@ describe('EditorPage', () => {
     expect(html).toContain(hint);
     expect(html.match(/<circle /g)).toHaveLength(4);
     expect(html).not.toContain('<line ');
-    expect(html).not.toContain('На стене получится');
+    expect(html).not.toContain('Расчёт');
+    expect(html).not.toContain('шт.');
     expect(html).toMatch(/<button[^>]*disabled[^>]*>Выбрать фото плитки/);
   });
 });

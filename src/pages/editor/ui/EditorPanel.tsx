@@ -1,6 +1,7 @@
 import type { SizeInput } from '../lib/parseSize';
 import type { PhotoError } from '../model/usePhoto';
-import { formatLayoutCount, getEditorHint } from './hint';
+import { getEditorHint } from './hint';
+import { PurchaseSummary } from './PurchaseSummary';
 import type { EditorDocument } from './useEditorDocument';
 import type { EditorView } from './useEditorView';
 import type { PhotoInput } from './usePhotoInput';
@@ -131,7 +132,7 @@ function SampleControls({ tile, view, doc }: Pick<PanelProps, 'tile' | 'view' | 
   const layout = doc.placement?.layout;
   return (
     <>
-      {layout && <p className={styles.result}>{formatLayoutCount(layout.columns, layout.rows)}</p>}
+      {layout && <PurchaseSummary layout={layout} reserve={doc.reserveField} />}
       <PhotoPicker input={tile} label="Выбрать фото плитки" disabled={!layout} />
       {tile.photo && (
         <>
@@ -192,9 +193,6 @@ export function EditorPanel({ room, tile, doc, view, textureFailed }: PanelProps
           <MarkupToggle view={view} />
         </>
       )}
-      <p className={styles.note}>
-        Это число столбцов и рядов на стене, а не количество плитки для покупки.
-      </p>
     </aside>
   );
 }
