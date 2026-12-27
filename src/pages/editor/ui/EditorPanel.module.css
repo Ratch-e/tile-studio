@@ -1,0 +1,81 @@
+.panel {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hint {
+  margin: 0;
+  font-weight: 600;
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.primary {
+  background: #1f6feb;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.row button,
+.panel > button:not(.primary) {
+  border: 1px solid #c5ced8;
+  background: #fff;
+  color: #1d2430;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.row button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.fieldset {
+  margin: 0;
+  border: 1px solid #d5dde6;
+  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.fieldset label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.fieldset input {
+  border: 1px solid #c5ced8;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.result {
+  margin: 0;
+}
+
+.note {
+  margin: 0;
+  color: #4b5563;
+  font-size: 13px;
+}
