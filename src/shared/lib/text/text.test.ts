@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { pluralRu } from './index';
 
 describe('pluralRu', () => {
-  it('chooses the Russian form for the count', () => {
-    expect(pluralRu(1, 'ряд', 'ряда', 'рядов')).toBe('ряд');
-    expect(pluralRu(3, 'ряд', 'ряда', 'рядов')).toBe('ряда');
-    expect(pluralRu(5, 'ряд', 'ряда', 'рядов')).toBe('рядов');
-    expect(pluralRu(11, 'ряд', 'ряда', 'рядов')).toBe('рядов');
-    expect(pluralRu(21, 'ряд', 'ряда', 'рядов')).toBe('ряд');
-    expect(pluralRu(22, 'ряд', 'ряда', 'рядов')).toBe('ряда');
+  it.each([
+    [1, 'ряд'],
+    [3, 'ряда'],
+    [5, 'рядов'],
+    [11, 'рядов'],
+    [21, 'ряд'],
+    [22, 'ряда'],
+  ])('chooses the Russian form for %i', (count, expected) => {
+    expect(pluralRu(count, { one: 'ряд', few: 'ряда', many: 'рядов' })).toBe(expected);
   });
 });

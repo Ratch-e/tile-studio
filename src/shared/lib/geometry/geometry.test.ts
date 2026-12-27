@@ -37,3 +37,10 @@ describe('wallBoundingBox', () => {
     ).toEqual({ minX: 10, minY: 8, maxX: 41, maxY: 31 });
   });
 });
+
+describe('nextRotation', () => {
+  it.each([0, 90, 180, 270] as const)('turns both ways from %i degrees', (angle) => {
+    expect(nextRotation(angle, 'right')).toBe((angle + 90) % 360);
+    expect(nextRotation(angle, 'left')).toBe((angle + 270) % 360);
+  });
+});

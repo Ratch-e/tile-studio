@@ -10,29 +10,24 @@ export {
 
 import type { Point, Quad } from './types.ts';
 
+const edge = (from: Point, to: Point) => ({ x: to.x - from.x, y: to.y - from.y });
 const cross = (p: Point, q: Point) => p.x * q.y - p.y * q.x;
 
 /** Project a unit square onto a convex quadrilateral. Input y grows downwards. */
 export function createProjection(quad: Quad) {
   const [a, b, c, d] = quad;
-  const edges = quad.map((p, i) => ({
-    x: quad[(i + 1) % 4].x - p.x,
-    y: quad[(i + 1) % 4].y - p.y,
-  }));
+  const edges = [edge(a, b), edge(b, c), edge(c, d), edge(d, a)] as const;
   const scale = Math.max(...edges.map((e) => Math.hypot(e.x, e.y)));
-  if (
-    !Number.isFinite(scale) ||
-    edges.some((e, i) => cross(e, edges[(i + 1) % 4]) <= 1e-8 * scale * scale)
-  )
-    return null;
+  const [ab, bc, cd, da] = edges;
+  const minCross = Math.min(cross(ab, bc), cross(bc, cd), cross(cd, da), cross(da, ab));
+  if (!Number.isFinite(scale) || minCross <= 1e-8 * scale * scale) return null;
 
   // Solve for the two perspective coefficients with origin translated to a.
-  const bc = { x: b.x - c.x, y: b.y - c.y };
-  const dc = { x: d.x - c.x, y: d.y - c.y };
+  const cb = edge(c, b);
   const delta = { x: a.x - b.x + c.x - d.x, y: a.y - b.y + c.y - d.y };
-  const det = cross(bc, dc);
-  const g = cross(delta, dc) / det;
-  const h = cross(bc, delta) / det;
+  const det = cross(cb, cd);
+  const g = cross(delta, cd) / det;
+  const h = cross(cb, delta) / det;
   const u = { x: (b.x - a.x) * (1 + g), y: (b.y - a.y) * (1 + g) };
   const v = { x: (d.x - a.x) * (1 + h), y: (d.y - a.y) * (1 + h) };
 

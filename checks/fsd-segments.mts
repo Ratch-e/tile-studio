@@ -6,7 +6,7 @@ import { test } from 'node:test';
 const SRC = join(import.meta.dirname, '..', 'src');
 const SLICE_LAYERS = new Set(['pages', 'widgets', 'features']);
 const MODEL_EXPORT = /^export\s+(async\s+)?(function|const)\s+([A-Za-z0-9_]+)/gm;
-const MODEL_ALLOWED = /^(read|revoke)[A-Z]/;
+const MODEL_ALLOWED = /^(read|revoke|use)[A-Z]/;
 const LIB_UI_EXPORT = /^export\s+function\s+(get\w*Hint|format[A-Z])/m;
 
 function walk(dir: string): string[] {

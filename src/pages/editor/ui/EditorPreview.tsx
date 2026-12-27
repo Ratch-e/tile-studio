@@ -1,83 +1,40 @@
-import type { Point, Quad } from '@/shared/lib';
+import { useMemo } from 'react';
 
-import type { GridLine } from '../lib/grid';
-import type { TextureProjection } from '../lib/texture';
-import type { LoadedPhoto } from '../model/photo';
+import type { TileLevels } from '../lib/tileLevels';
 import { PhotoStage } from './PhotoStage';
+import { TileCanvas } from './TileCanvas';
+import type { EditorDocument } from './useEditorDocument';
+import type { EditorView } from './useEditorView';
+import type { PhotoInput } from './usePhotoInput';
 
 import styles from './EditorPreview.module.css';
 
-type EditorPreviewProps = {
-  photo: LoadedPhoto | null;
-  tilePhoto: LoadedPhoto | null;
-  quad: Quad | null;
-  projection: TextureProjection | null;
-  wallWidthMm: number | null;
-  wallHeightMm: number | null;
-  tileWidthMm: number | null;
-  tileHeightMm: number | null;
-  corners: readonly Point[];
-  vertical: readonly GridLine[];
-  horizontal: readonly GridLine[];
-  markupVisible: boolean;
-  textureVisible: boolean;
-  placingEnabled: boolean;
-  onPlace: (point: Point) => void;
-  onDragStart: (index: number) => void;
-  onDragMove: (index: number, point: Point) => void;
-  onDragEnd: () => void;
-  onDragCancel: () => void;
-  onChoosePhoto: () => void;
+type PreviewProps = {
+  room: PhotoInput;
+  doc: EditorDocument;
+  view: EditorView;
+  levels: TileLevels | null;
+  onRender: (succeeded: boolean) => void;
 };
 
-export function EditorPreview({
-  photo,
-  tilePhoto,
-  quad,
-  projection,
-  wallWidthMm,
-  wallHeightMm,
-  tileWidthMm,
-  tileHeightMm,
-  corners,
-  vertical,
-  horizontal,
-  markupVisible,
-  textureVisible,
-  placingEnabled,
-  onPlace,
-  onDragStart,
-  onDragMove,
-  onDragEnd,
-  onDragCancel,
-  onChoosePhoto,
-}: EditorPreviewProps) {
+export function EditorPreview({ room, doc, view, levels, onRender }: PreviewProps) {
+  const { photo } = room;
+  const placement = doc.placement;
+  const texture = useMemo(() => {
+    if (!photo || !placement || !levels) return null;
+    return { ...placement.texture, photo, tileLevels: levels };
+  }, [photo, placement, levels]);
+
   return (
     <section className={styles.preview}>
       {photo ? (
-        <PhotoStage
-          photo={photo}
-          tilePhoto={tilePhoto}
-          quad={quad}
-          projection={projection}
-          wallWidthMm={wallWidthMm}
-          wallHeightMm={wallHeightMm}
-          tileWidthMm={tileWidthMm}
-          tileHeightMm={tileHeightMm}
-          corners={corners}
-          vertical={vertical}
-          horizontal={horizontal}
-          markupVisible={markupVisible}
-          textureVisible={textureVisible}
-          placingEnabled={placingEnabled}
-          onPlace={onPlace}
-          onDragStart={onDragStart}
-          onDragMove={onDragMove}
-          onDragEnd={onDragEnd}
-          onDragCancel={onDragCancel}
-        />
+        <PhotoStage photo={photo} doc={doc} view={view} busy={room.busy}>
+          {texture && (
+            <TileCanvas options={texture} visible={view.showTexture} onRender={onRender} />
+          )}
+        </PhotoStage>
       ) : (
-        <button type="button" className={styles.empty} onClick={onChoosePhoto}>
+        <button type="button" className={styles.empty} onClick={room.choose}>
           Нажмите, чтобы выбрать фото комнаты
         </button>
       )}

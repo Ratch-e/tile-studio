@@ -22,6 +22,24 @@ export default defineConfig({
   },
   rules: {
     'react/react-in-jsx-scope': 'off',
+    'typescript/no-explicit-any': 'error',
+    'typescript/no-non-null-assertion': 'error',
+    'typescript/no-unsafe-argument': 'error',
+    'typescript/no-unsafe-assignment': 'error',
+    'typescript/no-unsafe-call': 'error',
+    'typescript/no-unsafe-member-access': 'error',
+    'typescript/no-unsafe-return': 'error',
+    'typescript/no-misused-promises': 'error',
+    'typescript/no-floating-promises': 'error',
+    'typescript/ban-ts-comment': 'error',
+    'typescript/consistent-type-imports': 'error',
+    'react/rules-of-hooks': 'error',
+    'react/exhaustive-deps': 'error',
+    'no-console': 'error',
+    'no-debugger': 'error',
+    'no-duplicate-imports': 'error',
+    'vitest/no-focused-tests': 'error',
+    'vitest/no-disabled-tests': 'error',
     'import/no-unassigned-import': ['warn', { allow: ['**/*.css', '**/styles'] }],
   },
   overrides: [
@@ -33,7 +51,7 @@ export default defineConfig({
       },
     },
     {
-      files: ['**/*.test.ts'],
+      files: ['**/*.test.ts', '**/*.test.tsx'],
       env: {
         vitest: true,
       },

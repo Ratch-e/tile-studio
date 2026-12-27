@@ -1,8 +1,6 @@
 import { rotatedSize, type Rotation } from '../geometry';
 import { loadImage } from './load';
 
-export { loadImage } from './load';
-
 export type LoadedImage = {
   sourceUrl: string;
   url: string;
@@ -15,7 +13,7 @@ export type LoadedImage = {
 
 const ACCEPTED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
-export function isAcceptedImageFile(file: File): boolean {
+function isAcceptedImageFile(file: File): boolean {
   if (ACCEPTED_TYPES.has(file.type)) return true;
   return /\.(jpe?g|png|webp)$/i.test(file.name);
 }

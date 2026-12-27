@@ -1,81 +1,55 @@
 import { useEffect, useRef } from 'react';
 
-import { readImagePixels, type Quad } from '@/shared/lib';
+import type { Quad } from '@/shared/lib';
 
-import { renderWallTexture, type TextureProjection } from '../lib/texture';
-import type { LoadedPhoto } from '../model/photo';
+import { renderWallTexture, type WallTextureOptions } from '../lib/texture';
 
 import styles from './TileCanvas.module.css';
 
+/** Пауза, за которую успевают набрать следующую цифру размера. */
+const INPUT_PAUSE_MS = 200;
+
 type TileCanvasProps = {
-  room: LoadedPhoto;
-  tile: LoadedPhoto;
-  quad: Quad;
-  projection: TextureProjection;
-  wallWidthMm: number;
-  wallHeightMm: number;
-  tileWidthMm: number;
-  tileHeightMm: number;
+  options: WallTextureOptions;
   visible: boolean;
+  onRender: (succeeded: boolean) => void;
 };
 
-export function TileCanvas({
-  room,
-  tile,
-  quad,
-  projection,
-  wallWidthMm,
-  wallHeightMm,
-  tileWidthMm,
-  tileHeightMm,
-  visible,
-}: TileCanvasProps) {
+function drawTexture(canvas: HTMLCanvasElement, options: WallTextureOptions): boolean {
+  const started = performance.now();
+  try {
+    const context = canvas.getContext('2d');
+    if (!context) return false;
+    const { width, height, data } = renderWallTexture(options);
+    canvas.width = width;
+    canvas.height = height;
+    context.putImageData(new ImageData(data, width, height), 0, 0);
+  } catch {
+    // Браузеру не хватило памяти на холст.
+    return false;
+  }
+  canvas.dataset.renderMs = String(Math.round(performance.now() - started));
+  return true;
+}
+
+export function TileCanvas({ options, visible, onRender }: TileCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-
+  const drawnQuad = useRef<Quad | null>(null);
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return undefined;
     if (!visible) return undefined;
-
-    let cancelled = false;
-    canvas.width = room.width;
-    canvas.height = room.height;
-
-    void readImagePixels(tile.url).then((tilePixels) => {
-      if (cancelled) return;
-      const context = canvas.getContext('2d');
-      if (!context) return;
-      const started = performance.now();
-      const image = renderWallTexture({
-        photoWidth: room.width,
-        photoHeight: room.height,
-        quad,
-        projection,
-        wallWidthMm,
-        wallHeightMm,
-        tileWidthMm,
-        tileHeightMm,
-        tilePixels,
-      });
-      context.putImageData(image, 0, 0);
-      canvas.dataset.renderMs = String(Math.round(performance.now() - started));
-    });
-
-    return () => {
-      cancelled = true;
+    const draw = () => {
+      if (!canvasRef.current) return;
+      drawnQuad.current = options.quad;
+      onRender(drawTexture(canvasRef.current, options));
     };
-  }, [
-    projection,
-    quad,
-    room.height,
-    room.width,
-    tile.url,
-    tileHeightMm,
-    tileWidthMm,
-    visible,
-    wallHeightMm,
-    wallWidthMm,
-  ]);
+    // После перетаскивания сразу совмещаем плитку с новой разметкой.
+    if (drawnQuad.current !== null && drawnQuad.current !== options.quad) {
+      const frame = requestAnimationFrame(draw);
+      return () => cancelAnimationFrame(frame);
+    }
+    const timer = setTimeout(draw, INPUT_PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [options, visible, onRender]);
 
   return (
     <canvas ref={canvasRef} className={styles.canvas} hidden={!visible} aria-hidden={!visible} />

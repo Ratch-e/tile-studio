@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-import type { Point } from '@/shared/lib';
+import { rotatePoint, type Point, type Size, type Turn } from '@/shared/lib';
 
 import type { SurfaceState } from './types';
 
@@ -29,8 +29,22 @@ const surfaceSlice = createSlice({
     resetCorners(state) {
       state.corners = [];
     },
-    setCorners(state, action: PayloadAction<Point[]>) {
-      state.corners = action.payload;
+    rotateWall(state, action: PayloadAction<{ size: Size; turn: Turn }>) {
+      const { size, turn } = action.payload;
+      if (state.corners.length < 4) {
+        state.corners = [];
+        return;
+      }
+      const turned = state.corners.map((corner) =>
+        rotatePoint(corner, size, turn === 'right' ? 90 : 270),
+      );
+      state.corners =
+        turn === 'right'
+          ? [...turned.slice(-1), ...turned.slice(0, -1)]
+          : [...turned.slice(1), ...turned.slice(0, 1)];
+      const { wallWidthMm, wallHeightMm } = state;
+      state.wallWidthMm = wallHeightMm;
+      state.wallHeightMm = wallWidthMm;
     },
     setWallSize(state, action: PayloadAction<{ widthMm: number | null; heightMm: number | null }>) {
       state.wallWidthMm = action.payload.widthMm;
@@ -39,6 +53,6 @@ const surfaceSlice = createSlice({
   },
 });
 
-export const { addCorner, moveCorner, undoCorner, resetCorners, setCorners, setWallSize } =
+export const { addCorner, moveCorner, undoCorner, resetCorners, rotateWall, setWallSize } =
   surfaceSlice.actions;
 export const surfaceReducer = surfaceSlice.reducer;

@@ -32,10 +32,8 @@ export function clampUnit(value: number): number {
 }
 
 export function sampleUvPixel(
-  u: number,
-  v: number,
-  width: number,
-  height: number,
+  { u, v }: Readonly<{ u: number; v: number }>,
+  { width, height }: Readonly<{ width: number; height: number }>,
 ): { x: number; y: number } {
   return {
     x: Math.min(width - 1, Math.max(0, Math.floor(u * width))),

@@ -5,17 +5,13 @@ export type Turn = 'left' | 'right';
 
 type Size = Readonly<{ width: number; height: number }>;
 
+const rotations: Record<Turn, Record<Rotation, Rotation>> = {
+  right: { 0: 90, 90: 180, 180: 270, 270: 0 },
+  left: { 0: 270, 90: 0, 180: 90, 270: 180 },
+};
+
 export function nextRotation(current: Rotation, turn: Turn): Rotation {
-  if (turn === 'right') {
-    if (current === 0) return 90;
-    if (current === 90) return 180;
-    if (current === 180) return 270;
-    return 0;
-  }
-  if (current === 0) return 270;
-  if (current === 90) return 0;
-  if (current === 180) return 90;
-  return 180;
+  return rotations[turn][current];
 }
 
 export function rotatedSize(size: Size, rotation: Rotation): Size {

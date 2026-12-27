@@ -13,7 +13,9 @@ function near(a: Point | null, b: Point) {
   assert.ok(a && Math.hypot(a.x - b.x, a.y - b.y) < 1e-8);
 }
 void test('center is the intersection of diagonals', () => {
-  near(createProjection(q)!.project(0.5, 0.5), { x: 50, y: 200 / 3 });
+  const projection = createProjection(q);
+  assert.ok(projection);
+  near(projection.project(0.5, 0.5), { x: 50, y: 200 / 3 });
 });
 void test('corners and round trips', () => {
   const samples: Quad[] = [
@@ -32,7 +34,8 @@ void test('corners and round trips', () => {
     ],
   ];
   for (const quad of samples) {
-    const m = createProjection(quad)!;
+    const m = createProjection(quad);
+    assert.ok(m);
     quad.forEach((p, i) => near(m.project(Number(i === 1 || i === 2), Number(i >= 2)), p));
     for (let i = 0; i <= 20; i++)
       for (let j = 0; j <= 20; j++)

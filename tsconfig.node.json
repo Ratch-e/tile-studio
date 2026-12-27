@@ -10,6 +10,10 @@
     "moduleDetection": "force",
     "noEmit": true,
     "strict": true,
+    "noImplicitReturns": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
@@ -17,5 +21,5 @@
     "noUncheckedSideEffectImports": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "checks/**/*.mts"]
+  "include": ["*.config.ts", "checks/**/*.mts"]
 }
