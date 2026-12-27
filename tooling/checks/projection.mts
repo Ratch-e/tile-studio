@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 
-import { createProjection, type Quad, type Point } from '../src/shared/lib/geometry/index.ts';
+import { createProjection, type Quad, type Point } from '../../src/shared/lib/geometry/index.ts';
 
 const q: Quad = [
   { x: 0, y: 0 },

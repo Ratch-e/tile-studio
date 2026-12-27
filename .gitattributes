@@ -1,2 +1,2 @@
 * text=auto eol=lf
-.githooks/* text eol=lf
+tooling/hooks/* text eol=lf

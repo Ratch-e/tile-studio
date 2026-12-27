@@ -1,7 +1,7 @@
 import { cruise, format } from 'dependency-cruiser';
 import extractTSConfig from 'dependency-cruiser/config-utl/extract-ts-config';
 
-const fileName = 'tsconfig.app.json';
+const fileName = 'tooling/config/tsconfig.app.json';
 const { output } = await cruise(
   ['src'],
   {

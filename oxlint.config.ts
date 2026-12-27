@@ -44,7 +44,7 @@ export default defineConfig({
   },
   overrides: [
     {
-      files: ['*.config.ts', 'checks/**/*.mts', 'steiger.config.ts'],
+      files: ['*.config.ts', 'tooling/checks/**/*.mts', 'tooling/config/*.ts'],
       env: {
         browser: false,
         node: true,
