@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 
-import type { Quad } from '@/shared/lib';
+import { readImagePixels, type Quad } from '@/shared/lib';
 
+import { renderWallTexture, type TextureProjection } from '../lib/texture';
 import type { LoadedPhoto } from '../model/photo';
-import { readImagePixels, renderWallTexture, type TextureProjection } from '../model/texture';
 
 import styles from './TileCanvas.module.css';
 

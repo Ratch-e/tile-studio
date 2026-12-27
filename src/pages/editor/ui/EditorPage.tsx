@@ -11,26 +11,24 @@ import {
   type SurfaceState,
 } from '@/entities/surface';
 import { setTileSize, type TileState } from '@/entities/tile';
-import { createProjection, type Point } from '@/shared/lib';
-
-import { buildGridLines } from '../model/grid';
-import { formatLayoutCount, getEditorHint } from '../model/hint';
-import { computeTileLayout, exceedsLineLimit } from '../model/layout';
-import { parseCmInput } from '../model/parseSize';
 import {
   applyRotation,
+  createProjection,
   nextRotation,
-  readRoomPhoto,
-  readTilePhoto,
-  revokePhoto,
   rotatePoint,
-  type LoadedPhoto,
+  type Point,
   type Turn,
-} from '../model/photo';
-import { asQuad } from '../model/quad';
+} from '@/shared/lib';
+
+import { buildGridLines } from '../lib/grid';
+import { computeTileLayout, exceedsLineLimit } from '../lib/layout';
+import { parseCmInput } from '../lib/parseSize';
+import { asQuad } from '../lib/quad';
+import { readRoomPhoto, readTilePhoto, revokePhoto, type LoadedPhoto } from '../model/photo';
 import { EditorHeader } from './EditorHeader';
 import { EditorPanel } from './EditorPanel';
 import { EditorPreview } from './EditorPreview';
+import { formatLayoutCount, getEditorHint } from './hint';
 
 import styles from './EditorPage.module.css';
 

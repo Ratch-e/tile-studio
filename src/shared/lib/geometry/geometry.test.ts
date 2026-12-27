@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { nextRotation, rotatePoint, rotatedSize } from './photo';
+import { nextRotation, rotatePoint, rotatedSize, wallBoundingBox } from './index';
 
 describe('rotatePoint', () => {
   const size = { width: 80, height: 40 };
@@ -22,5 +22,18 @@ describe('rotatePoint', () => {
   it('turns left as three right turns', () => {
     expect(nextRotation(0, 'left')).toBe(270);
     expect(nextRotation(270, 'right')).toBe(0);
+  });
+});
+
+describe('wallBoundingBox', () => {
+  it('covers the projected wall', () => {
+    expect(
+      wallBoundingBox([
+        { x: 10.2, y: 8.7 },
+        { x: 40.1, y: 9.1 },
+        { x: 39.4, y: 30.8 },
+        { x: 11.6, y: 29.2 },
+      ]),
+    ).toEqual({ minX: 10, minY: 8, maxX: 41, maxY: 31 });
   });
 });

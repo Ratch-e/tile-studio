@@ -2,9 +2,9 @@ import { useRef, type PointerEvent } from 'react';
 
 import { clampPoint, type Point, type Quad } from '@/shared/lib';
 
-import type { GridLine } from '../model/grid';
+import type { GridLine } from '../lib/grid';
+import type { TextureProjection } from '../lib/texture';
 import type { LoadedPhoto } from '../model/photo';
-import type { TextureProjection } from '../model/texture';
 import { TileCanvas } from './TileCanvas';
 
 import styles from './PhotoStage.module.css';

@@ -4,11 +4,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "build": "tsc --noEmit -p tsconfig.app.json && vite build",
     "test": "vitest run",
     "check:geometry": "node --test checks/projection.mts",
-    "check:fsd": "steiger ./src",
+    "check:fsd": "steiger ./src && node --test checks/fsd-segments.mts",
     "lint": "oxlint --deny-warnings",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
@@ -22,6 +22,7 @@
   },
   "devDependencies": {
     "@feature-sliced/steiger-plugin": "^0.9.0",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",

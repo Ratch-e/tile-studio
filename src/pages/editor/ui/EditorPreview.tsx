@@ -1,8 +1,8 @@
 import type { Point, Quad } from '@/shared/lib';
 
-import type { GridLine } from '../model/grid';
+import type { GridLine } from '../lib/grid';
+import type { TextureProjection } from '../lib/texture';
 import type { LoadedPhoto } from '../model/photo';
-import type { TextureProjection } from '../model/texture';
 import { PhotoStage } from './PhotoStage';
 
 import styles from './EditorPreview.module.css';

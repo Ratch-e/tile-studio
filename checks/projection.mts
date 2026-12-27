@@ -12,10 +12,10 @@ const q: Quad = [
 function near(a: Point | null, b: Point) {
   assert.ok(a && Math.hypot(a.x - b.x, a.y - b.y) < 1e-8);
 }
-test('center is the intersection of diagonals', () => {
+void test('center is the intersection of diagonals', () => {
   near(createProjection(q)!.project(0.5, 0.5), { x: 50, y: 200 / 3 });
 });
-test('corners and round trips', () => {
+void test('corners and round trips', () => {
   const samples: Quad[] = [
     q,
     [
@@ -39,7 +39,7 @@ test('corners and round trips', () => {
         near(m.unproject(m.project(i / 20, j / 20)), { x: i / 20, y: j / 20 });
   }
 });
-test('reject invalid selections', () => {
+void test('reject invalid selections', () => {
   const [a, b, c, d] = q;
   for (const quad of [
     [a, b, d, c],

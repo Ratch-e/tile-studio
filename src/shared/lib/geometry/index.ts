@@ -1,6 +1,14 @@
-export type Point = Readonly<{ x: number; y: number }>;
-/** Top left, top right, bottom right, bottom left in image coordinates. */
-export type Quad = readonly [Point, Point, Point, Point];
+export type { Point, Quad } from './types.ts';
+export { nextRotation, rotatePoint, rotatedSize, type Rotation, type Turn } from './rotate.ts';
+export {
+  clampUnit,
+  isInsideUnitSquare,
+  positiveMod,
+  sampleUvPixel,
+  wallBoundingBox,
+} from './measure.ts';
+
+import type { Point, Quad } from './types.ts';
 
 const cross = (p: Point, q: Point) => p.x * q.y - p.y * q.x;
 

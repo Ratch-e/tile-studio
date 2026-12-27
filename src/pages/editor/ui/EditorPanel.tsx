@@ -1,6 +1,6 @@
 import { type ChangeEvent, type RefObject } from 'react';
 
-import type { Turn } from '../model/photo';
+import type { Turn } from '@/shared/lib';
 
 import styles from './EditorPanel.module.css';
 
