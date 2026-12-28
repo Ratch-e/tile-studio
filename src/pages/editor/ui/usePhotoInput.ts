@@ -2,10 +2,15 @@ import { useRef, type ChangeEvent } from 'react';
 
 import type { Size, Turn } from '@/shared/lib';
 
+import type { LoadedPhoto } from '../model/photo';
 import { usePhoto } from '../model/usePhoto';
 
-export function usePhotoInput(onLoad: () => void, onRotate: (size: Size, turn: Turn) => void) {
-  const { photo, busy, error, load, rotate } = usePhoto();
+export function usePhotoInput(
+  onLoad: () => void,
+  onRotate: (size: Size, turn: Turn) => void,
+  initial: LoadedPhoto | null = null,
+) {
+  const { photo, busy, error, load, rotate } = usePhoto(initial);
   const ref = useRef<HTMLInputElement>(null);
 
   function onChange(event: ChangeEvent<HTMLInputElement>) {

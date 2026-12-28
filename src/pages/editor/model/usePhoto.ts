@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { applyRotation, nextRotation, readImageFile, type Size, type Turn } from '@/shared/lib';
+import {
+  applyRotation,
+  nextRotation,
+  readImageFile,
+  readStoredImage,
+  type Size,
+  type Turn,
+} from '@/shared/lib';
 
 import { revokePhoto, revokeRotatedCopy, type LoadedPhoto } from './photo';
 
@@ -32,15 +39,39 @@ function useLatestTask() {
 }
 
 /** Текущее фото и его object URL: освобождает их при замене и размонтировании. */
-function useOwnedPhoto() {
+function useOwnedPhoto(initial: LoadedPhoto | null) {
   const [photo, setPhoto] = useState<LoadedPhoto | null>(null);
   const current = useRef<LoadedPhoto | null>(null);
 
   useEffect(() => {
+    let active = true;
+    if (!initial) {
+      return () => {
+        active = false;
+        if (current.current) revokePhoto(current.current);
+        current.current = null;
+      };
+    }
+
+    void readStoredImage(initial.source, initial.rotation).then(
+      (next) => {
+        if (!active || current.current) {
+          revokePhoto(next);
+          return;
+        }
+        current.current = next;
+        setPhoto(next);
+        revokePhoto(initial);
+      },
+      () => undefined,
+    );
+
     return () => {
+      active = false;
       if (current.current) revokePhoto(current.current);
+      current.current = null;
     };
-  }, []);
+  }, [initial]);
 
   function replace(next: LoadedPhoto, release: (previous: LoadedPhoto) => void) {
     if (current.current) release(current.current);
@@ -52,8 +83,8 @@ function useOwnedPhoto() {
 }
 
 /** Загрузка и поворот одного фото. Применяется только результат последней начатой задачи. */
-export function usePhoto() {
-  const { photo, replace } = useOwnedPhoto();
+export function usePhoto(initial: LoadedPhoto | null = null) {
+  const { photo, replace } = useOwnedPhoto(initial);
   const startTask = useLatestTask();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<PhotoError | null>(null);

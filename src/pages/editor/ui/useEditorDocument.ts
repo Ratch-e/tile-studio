@@ -23,8 +23,14 @@ type OptionalSizeMm = ReturnType<typeof parseSizeInput>;
 const DEFAULT_RESERVE_TEXT = '10';
 
 /** Текст хранит незаконченный ввод и выбранный разделитель. Расчёты используют мм из Redux. */
-function useSizeFields(stored: OptionalSizeMm, save: (size: OptionalSizeMm) => void) {
-  const [value, setValue] = useState(() => sizeInputFromMm(stored.widthMm, stored.heightMm));
+function useSizeFields(
+  stored: OptionalSizeMm,
+  save: (size: OptionalSizeMm) => void,
+  initial?: SizeInput,
+) {
+  const [value, setValue] = useState(
+    () => initial ?? sizeInputFromMm(stored.widthMm, stored.heightMm),
+  );
 
   function onChange(next: SizeInput) {
     setValue(next);
@@ -39,7 +45,13 @@ function useSizeFields(stored: OptionalSizeMm, save: (size: OptionalSizeMm) => v
   return { fields: { value, onChange }, swapText };
 }
 
-export function useEditorDocument() {
+export type DocumentDraft = {
+  wallSize: SizeInput;
+  tileSize: SizeInput;
+  reserve: string;
+};
+
+export function useEditorDocument(draft?: DocumentDraft) {
   const dispatch = useDispatch();
   const store = useStore<EditorStore>();
   const surface = useSelector((state: EditorStore) => state.surface);
@@ -48,11 +60,13 @@ export function useEditorDocument() {
   const wall = useMemo(() => projectWall(corners), [corners]);
   const plan = useMemo(() => planWall(wall, surface, tile), [wall, surface, tile]);
 
-  const wallInput = useSizeFields({ widthMm: wallWidthMm, heightMm: wallHeightMm }, (size) =>
-    dispatch(setWallSize(size)),
+  const wallInput = useSizeFields(
+    { widthMm: wallWidthMm, heightMm: wallHeightMm },
+    (size) => dispatch(setWallSize(size)),
+    draft?.wallSize,
   );
-  const tileInput = useSizeFields(tile, (size) => dispatch(setTileSize(size)));
-  const [reserveText, setReserveText] = useState(DEFAULT_RESERVE_TEXT);
+  const tileInput = useSizeFields(tile, (size) => dispatch(setTileSize(size)), draft?.tileSize);
+  const [reserveText, setReserveText] = useState(draft?.reserve ?? DEFAULT_RESERVE_TEXT);
 
   function rotate(size: Size, turn: Turn) {
     // Пока поворачивается фото, пользователь может отменить последнюю точку.

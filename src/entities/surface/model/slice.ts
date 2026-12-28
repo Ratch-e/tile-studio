@@ -50,9 +50,23 @@ const surfaceSlice = createSlice({
       state.wallWidthMm = action.payload.widthMm;
       state.wallHeightMm = action.payload.heightMm;
     },
+    restoreSurface(_state, action: PayloadAction<SurfaceState>) {
+      return {
+        corners: action.payload.corners.map((corner) => ({ x: corner.x, y: corner.y })),
+        wallWidthMm: action.payload.wallWidthMm,
+        wallHeightMm: action.payload.wallHeightMm,
+      };
+    },
   },
 });
 
-export const { addCorner, moveCorner, undoCorner, resetCorners, rotateWall, setWallSize } =
-  surfaceSlice.actions;
+export const {
+  addCorner,
+  moveCorner,
+  undoCorner,
+  resetCorners,
+  rotateWall,
+  setWallSize,
+  restoreSurface,
+} = surfaceSlice.actions;
 export const surfaceReducer = surfaceSlice.reducer;

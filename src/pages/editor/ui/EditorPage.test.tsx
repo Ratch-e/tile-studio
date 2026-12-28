@@ -14,6 +14,17 @@ vi.mock('../model/usePhoto', () => ({
   usePhoto: () => ({ photo: { url: 'room.png', ...size }, busy: false, error: null }),
 }));
 
+vi.mock('./useSavedLayout', () => ({
+  useSavedLayout: () => ({
+    load: { phase: 'ready', restored: null },
+    saveStatus: 'idle',
+    save: async () => undefined,
+    remove: async () => undefined,
+    retryLoad: () => undefined,
+    retrySave: () => undefined,
+  }),
+}));
+
 function markedWall() {
   const store = configureStore({ reducer: { surface: surfaceReducer, tile: tileReducer } });
   for (const point of [

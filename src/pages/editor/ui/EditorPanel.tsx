@@ -26,6 +26,7 @@ type PanelProps = {
   doc: EditorDocument;
   view: EditorView;
   textureFailed: boolean;
+  onDelete: () => void;
 };
 
 type SizeFieldsProps = {
@@ -169,7 +170,20 @@ function PanelErrors({
   );
 }
 
-export function EditorPanel({ room, tile, doc, view, textureFailed }: PanelProps) {
+function LayoutStorage({ onDelete }: { onDelete: () => void }) {
+  return (
+    <>
+      <p className={styles.note}>
+        Фото остаются в профиле браузера и удаляются при очистке данных сайта.
+      </p>
+      <button type="button" onClick={onDelete}>
+        Удалить макет
+      </button>
+    </>
+  );
+}
+
+export function EditorPanel({ room, tile, doc, view, textureFailed, onDelete }: PanelProps) {
   const hint = getEditorHint({
     ...doc.status,
     hasPhoto: room.photo !== null,
@@ -191,6 +205,7 @@ export function EditorPanel({ room, tile, doc, view, textureFailed }: PanelProps
           <SizeFields legend="Размер плитки, см" {...doc.tileFields} />
           <SampleControls tile={tile} doc={doc} view={view} />
           <MarkupToggle view={view} />
+          <LayoutStorage onDelete={onDelete} />
         </>
       )}
     </aside>

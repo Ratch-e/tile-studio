@@ -6,5 +6,6 @@ export {
   resetCorners,
   rotateWall,
   setWallSize,
+  restoreSurface,
   surfaceReducer,
 } from './model/slice';

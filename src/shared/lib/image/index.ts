@@ -2,6 +2,7 @@ import { rotatedSize, type Rotation } from '../geometry';
 import { loadImage } from './load';
 
 export type LoadedImage = {
+  source: Blob;
   sourceUrl: string;
   url: string;
   width: number;
@@ -58,18 +59,15 @@ export async function applyRotation(
   };
 }
 
-export async function readImageFile(file: File): Promise<LoadedImage> {
-  if (!isAcceptedImageFile(file)) {
-    throw new Error('unsupported');
-  }
-
-  const url = URL.createObjectURL(file);
+async function decodeImage(blob: Blob): Promise<LoadedImage> {
+  const url = URL.createObjectURL(blob);
   try {
     const image = await loadImage(url);
     if (image.naturalWidth < 1 || image.naturalHeight < 1) {
       throw new Error('empty');
     }
     return {
+      source: blob,
       sourceUrl: url,
       url,
       width: image.naturalWidth,
@@ -81,6 +79,25 @@ export async function readImageFile(file: File): Promise<LoadedImage> {
   } catch {
     URL.revokeObjectURL(url);
     throw new Error('decode');
+  }
+}
+
+export async function readImageFile(file: File): Promise<LoadedImage> {
+  if (!isAcceptedImageFile(file)) {
+    throw new Error('unsupported');
+  }
+  return decodeImage(file);
+}
+
+/** Восстанавливает исходный файл и сразу применяет сохранённый поворот. */
+export async function readStoredImage(blob: Blob, rotation: Rotation): Promise<LoadedImage> {
+  const decoded = await decodeImage(blob);
+  if (rotation === 0) return decoded;
+  try {
+    return { ...decoded, ...(await applyRotation(decoded, rotation)) };
+  } catch (error) {
+    URL.revokeObjectURL(decoded.sourceUrl);
+    throw error;
   }
 }
 

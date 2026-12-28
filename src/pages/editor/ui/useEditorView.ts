@@ -1,8 +1,13 @@
 import { useState } from 'react';
 
-export function useEditorView() {
-  const [markupVisible, setMarkupVisible] = useState(true);
-  const [compareOriginal, setCompareOriginal] = useState(false);
+export type ViewDraft = {
+  markupVisible: boolean;
+  compareOriginal: boolean;
+};
+
+export function useEditorView(draft?: ViewDraft) {
+  const [markupVisible, setMarkupVisible] = useState(draft?.markupVisible ?? true);
+  const [compareOriginal, setCompareOriginal] = useState(draft?.compareOriginal ?? false);
   const [dragging, setDragging] = useState(false);
 
   function showMarking() {
