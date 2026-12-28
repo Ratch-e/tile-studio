@@ -2,8 +2,45 @@ import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { createLayoutQueue } from '../lib/layoutQueue';
-import { useLayoutStore as createStore } from './layoutStore';
+import { fieldError, parsePalette, type Sample } from '../lib/palette';
+import { initial } from '../ui/autosaveFixture';
+import { useLayoutStore as createStore, usePaletteStore as createPalette } from './layoutStore';
 
+const sample: Sample = {
+  id: '1',
+  name: 'Песок',
+  width: '60,0',
+  height: '40.0',
+  source: new Blob(['sand']),
+  rotation: 90,
+  color: '',
+  link: '',
+};
+it('keeps both legacy photos and commits the collection independently', async () => {
+  const store = createStore();
+  const { read, write: writePalette } = createPalette();
+  const readPalette = async () => parsePalette(await read());
+  await store.write(initial);
+  await expect(readPalette()).resolves.toEqual([]);
+  await writePalette([sample]);
+  const put = vi.spyOn(IDBObjectStore.prototype, 'put');
+  put.mockImplementationOnce(function (this: IDBObjectStore, ...args) {
+    put.mockRestore();
+    return abortOnSuccess(this.put(...args));
+  });
+  await expect(writePalette([])).rejects.toThrow('abort');
+  await expect(store.read()).resolves.toEqual(initial);
+  await store.clear();
+  const restored = await readPalette();
+  expect(restored).toEqual([sample]);
+  expect(await restored[0]?.source.text()).toBe('sand');
+});
+it('rejects invalid sample fields', () => {
+  expect(fieldError(sample)).toBe('');
+  for (const change of [{ name: ' ' }, { height: '0' }, { link: 'javascript:alert(1)' }]) {
+    expect(fieldError({ ...sample, ...change })).toBeTruthy();
+  }
+});
 beforeEach(() => {
   vi.stubGlobal('indexedDB', new IDBFactory());
 });

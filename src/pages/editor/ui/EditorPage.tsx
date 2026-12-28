@@ -6,9 +6,11 @@ import { useTilePixels } from '../model/useTilePixels';
 import { EditorHeader } from './EditorHeader';
 import { EditorPanel } from './EditorPanel';
 import { EditorPreview } from './EditorPreview';
+import { Palette } from './Palette';
 import { useEditorDocument } from './useEditorDocument';
 import { useEditorView } from './useEditorView';
 import { useLayoutAutosave } from './useLayoutAutosave';
+import { usePalette } from './usePalette';
 import { usePhotoInput } from './usePhotoInput';
 import { useSavedLayout, type RestoredLayout, type SaveStatus } from './useSavedLayout';
 
@@ -17,6 +19,7 @@ import styles from './EditorPage.module.css';
 const DELETE_PROMPT = 'Удалить макет вместе с фото комнаты и плитки?';
 
 type WorkspaceProps = {
+  palette: ReturnType<typeof usePalette>;
   restored: RestoredLayout | null;
   saveStatus: SaveStatus;
   persist: boolean;
@@ -83,13 +86,16 @@ function EditorWorkspace(props: WorkspaceProps) {
       />
       <div className={styles.workspace}>
         <EditorPreview {...model} levels={levels} onRender={setRendered} />
-        <EditorPanel
-          {...model}
-          textureFailed={textureFailed}
-          onDelete={props.onDelete}
-          deleteError={props.deleteError}
-          persist={props.persist}
-        />
+        <div>
+          <Palette {...model} persist={props.persist} palette={props.palette} />
+          <EditorPanel
+            {...model}
+            textureFailed={textureFailed}
+            onDelete={props.onDelete}
+            deleteError={props.deleteError}
+            persist={props.persist}
+          />
+        </div>
       </div>
     </div>
   );
@@ -162,6 +168,7 @@ function useDeleteLayout(remove: () => Promise<void>) {
 
 export function EditorPage() {
   const saved = useSavedLayout();
+  const palette = usePalette(saved.load.phase);
   const deletion = useDeleteLayout(saved.remove);
 
   if (saved.load.phase !== 'ready' && saved.load.phase !== 'temporary') {
@@ -170,6 +177,7 @@ export function EditorPage() {
 
   return (
     <EditorWorkspace
+      palette={palette}
       key={deletion.session}
       restored={saved.load.restored}
       saveStatus={saved.saveStatus}

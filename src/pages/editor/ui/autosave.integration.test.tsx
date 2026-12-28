@@ -10,10 +10,13 @@ import { tileReducer } from '@/entities/tile';
 import { readImageFile, readStoredImage } from '@/shared/lib';
 
 import type { SavedLayout } from '../lib/savedLayout';
-import { decode, initial, pause, tile } from './autosaveFixture';
+import { decode, initial, pause, samples, tile } from './autosaveFixture';
 import { EditorPage } from './EditorPage';
 
-vi.mock('../model/layoutStore', () => ({ useLayoutStore: () => storage }));
+vi.mock('../model/layoutStore', () => ({
+  useLayoutStore: () => storage,
+  usePaletteStore: () => ({ read: loadCards, write: vi.fn<() => Promise<void>>() }),
+}));
 vi.mock(import('@/shared/lib'), async (importOriginal) => ({
   ...(await importOriginal()),
   readImageFile: vi.fn<typeof readImageFile>(),
@@ -23,6 +26,32 @@ vi.mock('../model/useTilePixels', () => ({
   useTilePixels: () => ({ pixels: null, failed: false }),
 }));
 
+const loadCards = vi.fn<() => Promise<readonly unknown[]>>(async () => []);
+
+it('keeps the last choice when the previous image finishes late or a replacement fails', async () => {
+  loadCards.mockResolvedValueOnce(samples);
+  await mount();
+  const slow = pause();
+  vi.mocked(readStoredImage).mockImplementationOnce(async (source, rotation) => {
+    await slow.wait;
+    return decode(source, rotation);
+  });
+  const cards = host.querySelectorAll<HTMLButtonElement>('article button[aria-pressed]');
+  await act(async () => cards[0]?.click());
+  await act(async () => cards[1]?.click());
+  await act(async () => slow.resume());
+  expect(record).toMatchObject({
+    tileSize: { width: '60', height: '40' },
+    corners: initial.corners,
+    reserve: '15',
+    tile: { rotation: 90 },
+  });
+  expect(record?.tile?.blob).toBe(samples[1].source);
+  vi.mocked(readStoredImage).mockRejectedValueOnce(new Error('decode'));
+  await act(async () => cards[0]?.click());
+  expect(cards.item(1).getAttribute('aria-pressed')).toBe('true');
+  expect(record?.tile?.blob).toBe(samples[1].source);
+});
 let record: SavedLayout | undefined;
 const storage = {
   read: vi.fn<() => Promise<SavedLayout | undefined>>(async () => record),
@@ -52,7 +81,7 @@ async function mount(strict = false) {
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('confirm', () => true);
-  vi.stubGlobal('URL', { revokeObjectURL: revokeUrl });
+  vi.stubGlobal('URL', { revokeObjectURL: revokeUrl, createObjectURL: () => 'blob:thumb' });
   vi.mocked(readStoredImage).mockImplementation(decode);
   record = initial;
 });

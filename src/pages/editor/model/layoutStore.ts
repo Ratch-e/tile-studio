@@ -68,3 +68,12 @@ async function clearSavedLayout(): Promise<void> {
 export function useLayoutStore() {
   return { read: readSavedLayout, write: writeSavedLayout, clear: clearSavedLayout };
 }
+async function readCollection(): Promise<unknown> {
+  return withStore('readonly', (store) => store.get('palette'));
+}
+async function writeCollection(items: unknown) {
+  await withStore('readwrite', (store) => store.put(items, 'palette'));
+}
+export function usePaletteStore() {
+  return { read: readCollection, write: writeCollection };
+}

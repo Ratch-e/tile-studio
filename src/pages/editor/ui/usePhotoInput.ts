@@ -1,7 +1,8 @@
 import { useRef, type ChangeEvent } from 'react';
 
-import type { Size, Turn } from '@/shared/lib';
+import { readStoredImage, type Size, type Turn } from '@/shared/lib';
 
+import type { Sample } from '../lib/palette';
 import type { LoadedPhoto } from '../model/photo';
 import { usePhoto } from '../model/usePhoto';
 
@@ -10,7 +11,7 @@ export function usePhotoInput(
   onRotate: (size: Size, turn: Turn) => void,
   initial: LoadedPhoto | null = null,
 ) {
-  const { photo, busy, error, load, rotate } = usePhoto(initial);
+  const { load, rotate, run, ...state } = usePhoto(initial);
   const ref = useRef<HTMLInputElement>(null);
 
   function onChange(event: ChangeEvent<HTMLInputElement>) {
@@ -20,11 +21,18 @@ export function usePhotoInput(
   }
 
   return {
-    photo,
-    busy,
-    error,
+    ...state,
     ref,
     onChange,
+    applySample: (item: Sample, done: () => void) =>
+      run(
+        'load',
+        () => readStoredImage(item.source, item.rotation),
+        () => {
+          done();
+          onLoad();
+        },
+      ),
     choose: () => ref.current?.click(),
     turn: (direction: Turn) => void rotate(direction, (size) => onRotate(size, direction)),
   };

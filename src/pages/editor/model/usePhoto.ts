@@ -92,5 +92,5 @@ export function usePhoto(initial: LoadedPhoto | null = null) {
     await run('rotate', read, () => onRotated(size));
   }
 
-  return { photo, busy, error, load, rotate };
+  return { photo, busy, error, load, rotate, run };
 }

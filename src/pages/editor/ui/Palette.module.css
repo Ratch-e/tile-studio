@@ -1,0 +1,123 @@
+.panel,
+.dialog {
+  background: white;
+  border: 0;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+  color: #21332d;
+  overflow-wrap: anywhere;
+}
+.panel h2,
+.dialog legend {
+  font-size: 19px;
+  font-weight: 650;
+  margin: 0;
+}
+.panel p {
+  font-size: 14px;
+  margin: 8px 0;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.panel button,
+.dialog button {
+  background: #edf3ef;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  color: #184f40;
+  padding: 6px 10px;
+}
+.panel button:disabled,
+.dialog button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.panel .primary,
+.dialog .primary {
+  background: #185843;
+  color: white;
+  padding: 8px 16px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 38vh;
+  overflow: auto;
+  padding: 3px;
+}
+.grid article {
+  font-size: 14px;
+  min-width: 0;
+}
+.grid a {
+  color: #185843;
+}
+.grid .sample {
+  display: grid;
+  gap: 3px;
+  background: #f7f6f2;
+  color: #25332d;
+  width: 100%;
+  padding: 5px;
+  border: 2px solid transparent;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.sample[aria-pressed='true'] {
+  border-color: #185843;
+  background: #edf6ef;
+}
+.image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.grid .row {
+  margin-top: 4px;
+  justify-content: flex-end;
+}
+.grid .row a {
+  margin-right: auto;
+}
+.actions,
+.dialog fieldset {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.dialog {
+  width: min(380px, 94vw);
+  margin: auto;
+  max-height: 94vh;
+  padding: 20px;
+}
+.dialog::backdrop {
+  background: #122c2666;
+}
+.dialog input {
+  display: block;
+  width: 100%;
+  padding: 5px;
+  border: 1px solid #adbcb5;
+  border-radius: 6px;
+}
+.dialog .image {
+  width: 112px;
+  margin: auto;
+}
+.dialog [role='alert'],
+.panel [role='alert'] {
+  color: #a12718;
+}

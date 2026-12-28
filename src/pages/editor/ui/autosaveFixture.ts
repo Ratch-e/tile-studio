@@ -37,6 +37,29 @@ export async function decode(source: Blob, rotation: Rotation): Promise<LoadedIm
   };
 }
 
+export const samples = [
+  {
+    id: '1',
+    name: 'Шалфей',
+    source: new Blob(['green']),
+    width: '20',
+    height: '20',
+    rotation: 0,
+    color: '',
+    link: '',
+  },
+  {
+    id: '2',
+    name: 'Песок',
+    source: new Blob(['sand']),
+    width: '60',
+    height: '40',
+    rotation: 90,
+    color: '',
+    link: '',
+  },
+] as const;
+
 export function pause() {
   let resume: () => void;
   const wait = new Promise<void>((resolve) => {
