@@ -63,7 +63,7 @@ React, TypeScript, Vite, Redux Toolkit, CSS Modules. Структура кода
 
 ## Разработка
 
-Перед изменениями прочитайте [архитектуру](docs/architecture.md) и [стандарт качества](docs/code-quality.md). Роадмап MVP описан в [docs/mvp.md](docs/mvp.md). Этапы работы описаны в [docs/01.md](docs/01.md), [docs/02.md](docs/02.md), [docs/03.md](docs/03.md) и [docs/04.md](docs/04.md).
+Перед изменениями прочитайте [архитектуру](docs/architecture.md) и [стандарт качества](docs/code-quality.md). Роадмап MVP описан в [docs/mvp.md](docs/mvp.md). Этапы работы описаны в [docs/01.md](docs/01.md), [docs/02.md](docs/02.md), [docs/03.md](docs/03.md), [docs/04.md](docs/04.md) и [docs/04.1.md](docs/04.1.md).
 
 Полная проверка проекта:
 
@@ -78,5 +78,7 @@ pnpm hooks:install
 ```
 
 Хук проверяет снимок индекса перед коммитом. Если проверка не прошла, посмотрите `git diff --cached`, исправьте причину и подготовьте файлы заново.
+
+`pnpm test:storage` отдельно запускает проверки сохранности макета. Они также входят в `pnpm check` через `pnpm test:coverage`.
 
 Отдельные команды: `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build`.

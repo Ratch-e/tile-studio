@@ -19,40 +19,42 @@ const DELETE_PROMPT = 'Удалить макет вместе с фото ком
 type WorkspaceProps = {
   restored: RestoredLayout | null;
   saveStatus: SaveStatus;
+  persist: boolean;
   onSave: (layout: SavedLayout) => Promise<void>;
   onRetrySave: () => void;
   onDelete: () => void;
+  deleteError: boolean;
+  locked: boolean;
 };
 
-function documentDraft(layout: SavedLayout | undefined) {
-  if (!layout) return undefined;
-  return { wallSize: layout.wallSize, tileSize: layout.tileSize, reserve: layout.reserve };
-}
-
-function viewDraft(layout: SavedLayout | undefined) {
-  if (!layout) return undefined;
-  return { markupVisible: layout.markupVisible, compareOriginal: layout.compareOriginal };
-}
-
-function EditorWorkspace({ restored, saveStatus, onSave, onRetrySave, onDelete }: WorkspaceProps) {
+function useWorkspaceModel(restored: RestoredLayout | null) {
   const layout = restored?.layout;
-  const doc = useEditorDocument(documentDraft(layout));
-  const view = useEditorView(viewDraft(layout));
+  const doc = useEditorDocument(layout);
+  const view = useEditorView(layout);
   const room = usePhotoInput(
     () => {
       doc.reset();
       view.showMarking();
     },
     doc.rotate,
-    restored?.room ?? null,
+    restored?.room,
   );
-  const tile = usePhotoInput(view.showSample, view.showSample, restored?.tile ?? null);
-  const { pixels, failed } = useTilePixels(tile.photo?.url ?? null);
+  const tile = usePhotoInput(view.showSample, view.showSample, restored?.tile);
+  return { doc, view, room, tile };
+}
+
+function useTexture(url: string | null, valid: boolean) {
+  const { pixels, failed } = useTilePixels(url);
   const levels = useMemo(() => (pixels ? buildTileLevels(pixels) : null), [pixels]);
   const [rendered, setRendered] = useState(true);
+  const textureFailed = failed || (valid && !rendered);
+  return { levels, textureFailed, setRendered };
+}
 
+function useWorkspaceAutosave(model: ReturnType<typeof useWorkspaceModel>, props: WorkspaceProps) {
+  const { doc, view, room, tile } = model;
   useLayoutAutosave({
-    enabled: true,
+    enabled: props.persist && !props.locked,
     dragging: view.dragging,
     room: room.photo,
     tile: tile.photo,
@@ -62,100 +64,121 @@ function EditorWorkspace({ restored, saveStatus, onSave, onRetrySave, onDelete }
     reserve: doc.reserveField.value,
     markupVisible: view.markupVisible,
     compareOriginal: view.compareOriginal,
-    save: onSave,
+    save: props.onSave,
   });
+}
 
+function EditorWorkspace(props: WorkspaceProps) {
+  const model = useWorkspaceModel(props.restored);
+  useWorkspaceAutosave(model, props);
+  const { levels, setRendered, textureFailed } = useTexture(
+    model.tile.photo?.url ?? null,
+    model.doc.status.hasValidQuad,
+  );
   return (
-    <div className={styles.page}>
-      <EditorHeader saveStatus={saveStatus} onRetry={onRetrySave} />
+    <div className={styles.page} inert={props.locked} aria-busy={props.locked}>
+      <EditorHeader
+        saveStatus={props.persist ? props.saveStatus : 'idle'}
+        onRetry={props.onRetrySave}
+      />
       <div className={styles.workspace}>
-        <EditorPreview room={room} doc={doc} view={view} levels={levels} onRender={setRendered} />
+        <EditorPreview {...model} levels={levels} onRender={setRendered} />
         <EditorPanel
-          room={room}
-          tile={tile}
-          doc={doc}
-          view={view}
-          textureFailed={failed || (doc.status.hasValidQuad && !rendered)}
-          onDelete={onDelete}
+          {...model}
+          textureFailed={textureFailed}
+          onDelete={props.onDelete}
+          deleteError={props.deleteError}
+          persist={props.persist}
         />
       </div>
     </div>
   );
 }
 
-function LoadScreen({
-  text,
-  saveStatus,
-  onRetrySave,
-  onRetryLoad,
-  onDelete,
-}: {
-  text: string;
-  saveStatus: SaveStatus;
-  onRetrySave: () => void;
-  onRetryLoad?: () => void;
-  onDelete?: () => void;
-}) {
+type LoadProps = {
+  saved: ReturnType<typeof useSavedLayout>;
+  deletion: ReturnType<typeof useDeleteLayout>;
+};
+
+function recoveryOptions({ saved, deletion }: LoadProps) {
+  if (saved.load.phase === 'unavailable') {
+    return {
+      message: 'Не удалось открыть хранилище браузера.',
+      label: 'Продолжить без сохранения',
+      action: saved.continueWithoutSaving,
+    };
+  }
+  return {
+    message: deletion.deleteError
+      ? 'Не удалось удалить макет'
+      : 'Не удалось открыть сохранённый макет.',
+    label: 'Удалить макет',
+    action: () => void deletion.deleteLayout(),
+  };
+}
+
+function LoadScreen(props: LoadProps) {
+  const { saved, deletion } = props;
+  const recovery = saved.load.phase === 'loading' ? null : recoveryOptions(props);
   return (
-    <div className={styles.page}>
-      <EditorHeader saveStatus={saveStatus} onRetry={onRetrySave} />
-      <p className={styles.status}>{text}</p>
-      {onRetryLoad && (
-        <button type="button" onClick={onRetryLoad}>
-          Повторить загрузку
-        </button>
-      )}
-      {onDelete && (
-        <button type="button" onClick={onDelete}>
-          Удалить макет
-        </button>
+    <div className={styles.page} inert={deletion.deleting}>
+      <EditorHeader saveStatus="idle" onRetry={saved.retrySave} />
+      <p className={styles.status}>{recovery?.message ?? 'Загружаем макет…'}</p>
+      {recovery && (
+        <>
+          <button type="button" onClick={saved.retryLoad}>
+            Повторить загрузку
+          </button>
+          <button type="button" onClick={recovery.action}>
+            {recovery.label}
+          </button>
+        </>
       )}
     </div>
   );
 }
 
-export function EditorPage() {
-  const saved = useSavedLayout();
+function useDeleteLayout(remove: () => Promise<void>) {
   const [session, setSession] = useState(0);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState(false);
 
   async function deleteLayout() {
-    if (!window.confirm(DELETE_PROMPT)) return;
+    if (deleting || !window.confirm(DELETE_PROMPT)) return;
     setDeleting(true);
+    setDeleteError(false);
     try {
-      await saved.remove();
+      await remove();
       setSession((value) => value + 1);
     } catch {
-      // Макет остаётся на экране: удаление можно повторить.
+      setDeleteError(true);
     } finally {
       setDeleting(false);
     }
   }
 
-  if (saved.load.phase === 'loading' || deleting) {
-    return <LoadScreen text="Загружаем макет…" saveStatus="idle" onRetrySave={saved.retrySave} />;
-  }
+  return { session, deleting, deleteError, deleteLayout };
+}
 
-  if (saved.load.phase === 'broken') {
-    return (
-      <LoadScreen
-        text="Не удалось открыть сохранённый макет."
-        saveStatus="idle"
-        onRetrySave={saved.retrySave}
-        onRetryLoad={saved.retryLoad}
-        onDelete={() => void deleteLayout()}
-      />
-    );
+export function EditorPage() {
+  const saved = useSavedLayout();
+  const deletion = useDeleteLayout(saved.remove);
+
+  if (saved.load.phase !== 'ready' && saved.load.phase !== 'temporary') {
+    return <LoadScreen saved={saved} deletion={deletion} />;
   }
 
   return (
     <EditorWorkspace
-      key={session}
+      key={deletion.session}
       restored={saved.load.restored}
       saveStatus={saved.saveStatus}
+      persist={saved.load.phase === 'ready'}
       onSave={saved.save}
       onRetrySave={saved.retrySave}
-      onDelete={() => void deleteLayout()}
+      onDelete={() => void deletion.deleteLayout()}
+      deleteError={deletion.deleteError}
+      locked={deletion.deleting}
     />
   );
 }

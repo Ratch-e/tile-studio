@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { createLayoutQueue, type LayoutStore } from './layoutQueue';
 
-function memoryStore(hold?: Promise<void>) {
+function memoryStore(hold?: () => Promise<void>) {
   let record: unknown;
   const store: LayoutStore = {
     read: async () => record,
     write: async (next) => {
-      if (hold) await hold;
+      if (hold) await hold();
       record = next;
     },
     clear: async () => {
@@ -17,14 +17,24 @@ function memoryStore(hold?: Promise<void>) {
   return store;
 }
 
-function holdWrite() {
-  const pending = {
-    resume: (_value: void | PromiseLike<void>): void => undefined,
-  };
-  const promise = new Promise<void>((resume) => {
-    pending.resume = resume;
+function signal() {
+  let release: () => void;
+  const promise = new Promise<void>((resolve) => {
+    release = resolve;
   });
-  return { promise, resume: () => pending.resume() };
+  return { promise, release: () => release() };
+}
+
+function holdWrite() {
+  const entered = signal();
+  const blocked = signal();
+  const queue = createLayoutQueue(
+    memoryStore(() => {
+      entered.release();
+      return blocked.promise;
+    }),
+  );
+  return { queue, started: entered.promise, resume: blocked.release };
 }
 
 describe('layout queue', () => {
@@ -49,11 +59,14 @@ describe('layout queue', () => {
     await expect(queue.save({ n: 2 })).resolves.toBe('saved');
     await expect(queue.read()).resolves.toEqual({ n: 2 });
   });
+});
 
+describe('in-flight writes', () => {
   it('does not let an earlier write replace a newer one', async () => {
     const held = holdWrite();
-    const queue = createLayoutQueue(memoryStore(held.promise));
+    const { queue } = held;
     const first = queue.save({ n: 1 });
+    await held.started;
     const second = queue.save({ n: 2 });
     held.resume();
     await expect(first).resolves.toBe('stale');
@@ -63,8 +76,9 @@ describe('layout queue', () => {
 
   it('clears a layout even if a write finishes during deletion', async () => {
     const held = holdWrite();
-    const queue = createLayoutQueue(memoryStore(held.promise));
+    const { queue } = held;
     const saving = queue.save({ n: 1 });
+    await held.started;
     const removing = queue.remove();
     held.resume();
     await expect(saving).resolves.toBe('stale');

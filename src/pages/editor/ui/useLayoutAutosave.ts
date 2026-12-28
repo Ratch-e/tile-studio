@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { Point } from '@/shared/lib';
 
@@ -35,47 +35,51 @@ function snapshot(input: AutosaveInput): SavedLayout | null {
   };
 }
 
-/** Пишет макет после изменений. Во время перетаскивания ждёт окончательные координаты. */
-export function useLayoutAutosave({
-  enabled,
-  dragging,
-  room,
-  tile,
-  corners,
-  wallSize,
-  tileSize,
-  reserve,
-  markupVisible,
-  compareOriginal,
-  save,
-}: AutosaveInput) {
+function samePhoto(left: SavedLayout['room'] | null, right: SavedLayout['room'] | null): boolean {
+  if (left === null || right === null) return left === right;
+  return left.blob === right.blob && left.rotation === right.rotation;
+}
+
+function sameSize(left: SizeInput, right: SizeInput): boolean {
+  return left.width === right.width && left.height === right.height;
+}
+
+function sameCorners(left: SavedLayout['corners'], right: SavedLayout['corners']): boolean {
+  return (
+    left.length === right.length &&
+    left.every((corner, index) => corner.x === right[index]?.x && corner.y === right[index]?.y)
+  );
+}
+
+function samePlacement(left: SavedLayout, right: SavedLayout): boolean {
+  return (
+    samePhoto(left.room, right.room) &&
+    samePhoto(left.tile, right.tile) &&
+    sameSize(left.wallSize, right.wallSize) &&
+    sameSize(left.tileSize, right.tileSize) &&
+    sameCorners(left.corners, right.corners)
+  );
+}
+
+function sameLayout(left: SavedLayout, right: SavedLayout | null): boolean {
+  return (
+    right !== null &&
+    samePlacement(left, right) &&
+    left.reserve === right.reserve &&
+    left.markupVisible === right.markupVisible &&
+    left.compareOriginal === right.compareOriginal
+  );
+}
+
+/** При открытии оба фото уже готовы. Сравниваем с последней отправленной версией. */
+export function useLayoutAutosave(input: AutosaveInput) {
+  const next = snapshot(input);
+  const previous = useRef(next);
   useEffect(() => {
-    if (!enabled || dragging) return;
-    const next = snapshot({
-      enabled,
-      dragging,
-      room,
-      tile,
-      corners,
-      wallSize,
-      tileSize,
-      reserve,
-      markupVisible,
-      compareOriginal,
-      save,
-    });
-    if (next) void save(next);
-  }, [
-    enabled,
-    dragging,
-    room,
-    tile,
-    corners,
-    wallSize,
-    tileSize,
-    reserve,
-    markupVisible,
-    compareOriginal,
-    save,
-  ]);
+    if (!input.enabled || input.dragging) return;
+    if (!next) return;
+    if (sameLayout(next, previous.current)) return;
+    previous.current = next;
+    void input.save(next);
+  }, [input, next]);
 }

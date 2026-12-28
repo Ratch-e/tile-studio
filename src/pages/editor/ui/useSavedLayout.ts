@@ -22,6 +22,8 @@ export type RestoredLayout = {
 type LoadState =
   | { phase: 'loading' }
   | { phase: 'broken' }
+  | { phase: 'unavailable' }
+  | { phase: 'temporary'; restored: null }
   | { phase: 'ready'; restored: RestoredLayout | null };
 
 async function decodeLayout(layout: SavedLayout): Promise<RestoredLayout> {
@@ -60,55 +62,50 @@ function releaseRestored(state: LoadState) {
   if (state.restored.tile) revokePhoto(state.restored.tile);
 }
 
+async function loadFromStorage(queue: LayoutQueue, cancelled: () => boolean): Promise<LoadState> {
+  let raw: unknown;
+  try {
+    raw = await queue.read();
+  } catch {
+    return { phase: 'unavailable' };
+  }
+  if (cancelled()) return { phase: 'loading' };
+  try {
+    return await readRestored(raw);
+  } catch {
+    return { phase: 'broken' };
+  }
+}
+
 function useLayoutLoad(queue: LayoutQueue, dispatch: ReturnType<typeof useDispatch>) {
   const [load, setLoad] = useState<LoadState>({ phase: 'loading' });
-  const [attempt, setAttempt] = useState(0);
-  const dispatchRef = useRef(dispatch);
 
   useEffect(() => {
-    dispatchRef.current = dispatch;
-  }, [dispatch]);
-
-  useEffect(() => {
+    if (load.phase !== 'loading') return undefined;
     let cancelled = false;
-
-    async function loadLayout() {
-      const request = attempt;
-      try {
-        const next = await readRestored(await queue.read());
-        if (cancelled || request !== attempt) {
-          releaseRestored(next);
-          return;
-        }
-        if (next.phase === 'ready' && next.restored) {
-          applyDrafts(dispatchRef.current, next.restored.layout);
-        }
-        setLoad(next);
-      } catch {
-        if (!cancelled) setLoad({ phase: 'broken' });
+    void loadFromStorage(queue, () => cancelled).then((next) => {
+      if (cancelled) {
+        releaseRestored(next);
+        return;
       }
-    }
-
-    void loadLayout();
+      if (next.phase === 'ready' && next.restored) {
+        applyDrafts(dispatch, next.restored.layout);
+      }
+      setLoad(next);
+    });
     return () => {
       cancelled = true;
     };
-  }, [attempt, queue]);
+  }, [load.phase, dispatch, queue]);
 
   function retryLoad() {
     setLoad({ phase: 'loading' });
-    setAttempt((value) => value + 1);
   }
 
   return { load, setLoad, retryLoad };
 }
 
-/** Читает макет до автосохранения. Битую запись не затирает пустым состоянием. */
-export function useSavedLayout() {
-  const dispatch = useDispatch();
-  const store = useLayoutStore();
-  const [queue] = useState(() => createLayoutQueue(store));
-  const { load, setLoad, retryLoad } = useLayoutLoad(queue, dispatch);
+function useLayoutWrites(queue: LayoutQueue) {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const pending = useRef<SavedLayout | null>(null);
 
@@ -123,14 +120,36 @@ export function useSavedLayout() {
     [queue],
   );
 
-  const remove = useCallback(async () => {
+  function retrySave() {
+    if (pending.current) void save(pending.current);
+  }
+  async function clear() {
+    try {
+      await queue.remove();
+    } catch (error) {
+      // Удаление делает незавершённую запись устаревшей. Сохраняем возможность повтора.
+      setSaveStatus((status) => (status === 'saving' ? 'error' : status));
+      throw error;
+    }
     pending.current = null;
-    await queue.remove();
+    setSaveStatus('idle');
+  }
+  return { saveStatus, save, retrySave, clear };
+}
+
+/** Читает макет до автосохранения. Битую запись не затирает пустым состоянием. */
+export function useSavedLayout() {
+  const dispatch = useDispatch();
+  const store = useLayoutStore();
+  const [queue] = useState(() => createLayoutQueue(store));
+  const { load, setLoad, retryLoad } = useLayoutLoad(queue, dispatch);
+  const { saveStatus, save, retrySave, clear } = useLayoutWrites(queue);
+  async function remove() {
+    await clear();
     dispatch(restoreSurface({ corners: [], wallWidthMm: null, wallHeightMm: null }));
     dispatch(setTileSize({ widthMm: 200, heightMm: 200 }));
-    setSaveStatus('idle');
     setLoad({ phase: 'ready', restored: null });
-  }, [dispatch, queue, setLoad]);
+  }
 
   return {
     load,
@@ -138,8 +157,7 @@ export function useSavedLayout() {
     save,
     remove,
     retryLoad,
-    retrySave: () => {
-      if (pending.current) void save(pending.current);
-    },
+    retrySave,
+    continueWithoutSaving: () => setLoad({ phase: 'temporary', restored: null }),
   };
 }

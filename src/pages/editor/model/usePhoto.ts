@@ -1,13 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import {
-  applyRotation,
-  nextRotation,
-  readImageFile,
-  readStoredImage,
-  type Size,
-  type Turn,
-} from '@/shared/lib';
+import { applyRotation, nextRotation, readImageFile, type Size, type Turn } from '@/shared/lib';
 
 import { revokePhoto, revokeRotatedCopy, type LoadedPhoto } from './photo';
 
@@ -40,38 +33,22 @@ function useLatestTask() {
 
 /** Текущее фото и его object URL: освобождает их при замене и размонтировании. */
 function useOwnedPhoto(initial: LoadedPhoto | null) {
-  const [photo, setPhoto] = useState<LoadedPhoto | null>(null);
-  const current = useRef<LoadedPhoto | null>(null);
+  const [photo, setPhoto] = useState(initial);
+  const current = useRef(initial);
+  const mounted = useRef(false);
 
   useEffect(() => {
-    let active = true;
-    if (!initial) {
-      return () => {
-        active = false;
-        if (current.current) revokePhoto(current.current);
-        current.current = null;
-      };
-    }
-
-    void readStoredImage(initial.source, initial.rotation).then(
-      (next) => {
-        if (!active || current.current) {
-          revokePhoto(next);
-          return;
-        }
-        current.current = next;
-        setPhoto(next);
-        revokePhoto(initial);
-      },
-      () => undefined,
-    );
-
+    mounted.current = true;
     return () => {
-      active = false;
-      if (current.current) revokePhoto(current.current);
-      current.current = null;
+      mounted.current = false;
+      // StrictMode сразу повторяет установку эффекта с тем же восстановленным фото.
+      queueMicrotask(() => {
+        if (mounted.current || !current.current) return;
+        revokePhoto(current.current);
+        current.current = null;
+      });
     };
-  }, [initial]);
+  }, []);
 
   function replace(next: LoadedPhoto, release: (previous: LoadedPhoto) => void) {
     if (current.current) release(current.current);
@@ -110,12 +87,9 @@ export function usePhoto(initial: LoadedPhoto | null = null) {
 
   async function rotate(turn: Turn, onRotated: (previousSize: Size) => void) {
     if (!photo || busy) return;
-    const { width, height } = photo;
-    await run(
-      'rotate',
-      () => rotatePhoto(photo, turn),
-      () => onRotated({ width, height }),
-    );
+    const size = { width: photo.width, height: photo.height };
+    const read = () => rotatePhoto(photo, turn);
+    await run('rotate', read, () => onRotated(size));
   }
 
   return { photo, busy, error, load, rotate };

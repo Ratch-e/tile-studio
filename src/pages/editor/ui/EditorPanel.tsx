@@ -1,6 +1,7 @@
 import type { SizeInput } from '../lib/parseSize';
 import type { PhotoError } from '../model/usePhoto';
 import { getEditorHint } from './hint';
+import { LayoutStorage } from './LayoutStorage';
 import { PurchaseSummary } from './PurchaseSummary';
 import type { EditorDocument } from './useEditorDocument';
 import type { EditorView } from './useEditorView';
@@ -27,6 +28,8 @@ type PanelProps = {
   view: EditorView;
   textureFailed: boolean;
   onDelete: () => void;
+  deleteError: boolean;
+  persist: boolean;
 };
 
 type SizeFieldsProps = {
@@ -170,21 +173,8 @@ function PanelErrors({
   );
 }
 
-function LayoutStorage({ onDelete }: { onDelete: () => void }) {
-  return (
-    <>
-      <p className={styles.note}>
-        Фото остаются в профиле браузера и удаляются при очистке данных сайта.
-      </p>
-      <button type="button" onClick={onDelete}>
-        Удалить макет
-      </button>
-    </>
-  );
-}
-
-export function EditorPanel({ room, tile, doc, view, textureFailed, onDelete }: PanelProps) {
-  const hint = getEditorHint({
+function panelHint({ room, tile, doc, view }: PanelProps) {
+  return getEditorHint({
     ...doc.status,
     hasPhoto: room.photo !== null,
     cornersCount: doc.corners.length,
@@ -192,9 +182,13 @@ export function EditorPanel({ room, tile, doc, view, textureFailed, onDelete }: 
     markupVisible: view.markupVisible,
     compareOriginal: view.compareOriginal,
   });
+}
+
+export function EditorPanel(props: PanelProps) {
+  const { room, tile, doc, view, textureFailed, persist } = props;
   return (
     <aside className={styles.panel}>
-      <p className={styles.hint}>{hint}</p>
+      <p className={styles.hint}>{panelHint(props)}</p>
       <PanelErrors room={room} tile={tile} textureFailed={textureFailed} />
       <PhotoPicker input={room} label="Выбрать фото комнаты" />
       {room.photo && (
@@ -205,9 +199,14 @@ export function EditorPanel({ room, tile, doc, view, textureFailed, onDelete }: 
           <SizeFields legend="Размер плитки, см" {...doc.tileFields} />
           <SampleControls tile={tile} doc={doc} view={view} />
           <MarkupToggle view={view} />
-          <LayoutStorage onDelete={onDelete} />
         </>
       )}
+      <LayoutStorage
+        hasRoom={room.photo !== null}
+        persist={persist}
+        onDelete={props.onDelete}
+        deleteError={props.deleteError}
+      />
     </aside>
   );
 }

@@ -11,6 +11,14 @@ function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   });
 }
 
+function transactionDone(tx: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    tx.addEventListener('complete', () => resolve(), { once: true });
+    tx.addEventListener('abort', () => reject(tx.error ?? new Error('abort')), { once: true });
+    tx.addEventListener('error', () => reject(tx.error ?? new Error('idb')), { once: true });
+  });
+}
+
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, 1);
@@ -34,7 +42,11 @@ async function withStore<T>(
 ): Promise<T> {
   const db = await openDatabase();
   try {
-    return await requestResult(run(db.transaction(STORE_NAME, mode).objectStore(STORE_NAME)));
+    const tx = db.transaction(STORE_NAME, mode);
+    const result = requestResult(run(tx.objectStore(STORE_NAME)));
+    // Запрос и транзакция могут завершиться ошибкой одновременно.
+    const [value] = await Promise.all([result, transactionDone(tx)]);
+    return value;
   } finally {
     db.close();
   }
